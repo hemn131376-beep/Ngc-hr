@@ -1,0 +1,7 @@
+{
+  "_comment": "قواعد الاستيراد. العناوين الغامضة تُترك لاختيار المستخدم. اللواحق تُستنتج كنوع توظيف وتُعلَّم يحتاج تأكيد.",
+  "abbreviations": { "ر": "رئيس", "م": "معاون" },
+  "ambiguous_titles": ["معاون مدير", "مدير"],
+  "employment_suffixes": { "عقد": "contract", "اجور": "wages" },
+  "group_by_table_index": { "0": "morning", "1": "morning", "2": "shift", "3": "shift" }
+}

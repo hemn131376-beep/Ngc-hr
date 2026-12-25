@@ -1,0 +1,79 @@
+{
+  "_comment": "السلالم الوظيفية. الدرجة 1 هي الأعلى. {X}=الاسم المفرد للاختصاص، {P}=الجمع. status: verified|suggested|unconfirmed",
+  "tracks": [
+    { "key": "engineer", "name": "مهندس", "sort": 1 },
+    { "key": "bachelor", "name": "بكالوريوس", "sort": 2 },
+    { "key": "institute", "name": "معهد", "sort": 3 }
+  ],
+  "ladders": [
+    { "key": "eng_general", "track": "engineer", "name": "مهندس", "rows": [
+      { "grade": 7, "title": "معاون مهندس", "status": "suggested" },
+      { "grade": 6, "title": "مهندس", "status": "verified" },
+      { "grade": 5, "title": "مهندس أقدم", "status": "suggested" },
+      { "grade": 4, "title": "معاون رئيس مهندسين", "status": "suggested" },
+      { "grade": 3, "title": "رئيس مهندسين", "status": "suggested" },
+      { "grade": 2, "title": "رئيس مهندسين أقدم", "status": "verified" },
+      { "grade": 1, "title": "رئيس مهندسين أقدم أول", "status": "unconfirmed" }
+    ]},
+    { "key": "eng_tech", "track": "engineer", "name": "مهندس تقني", "rows": [
+      { "grade": 7, "title": "معاون مهندس تقني", "status": "suggested" },
+      { "grade": 6, "title": "مهندس تقني", "status": "suggested" },
+      { "grade": 5, "title": "مهندس تقني أقدم", "status": "suggested" },
+      { "grade": 4, "title": "معاون رئيس مهندسين تقنيين", "status": "suggested" },
+      { "grade": 3, "title": "رئيس مهندسين تقنيين", "status": "suggested" },
+      { "grade": 2, "title": "رئيس مهندسين تقنيين أقدم", "status": "suggested" },
+      { "grade": 1, "title": "رئيس مهندسين تقنيين أقدم أول", "status": "unconfirmed" }
+    ]},
+    { "key": "bach_std", "track": "bachelor", "name": "النمط القياسي", "rows": [
+      { "grade": 7, "title": "معاون {X}", "status": "suggested" },
+      { "grade": 6, "title": "{X}", "status": "suggested" },
+      { "grade": 5, "title": "{X} أقدم", "status": "suggested" },
+      { "grade": 4, "title": "معاون رئيس {P}", "status": "suggested" },
+      { "grade": 3, "title": "رئيس {P}", "status": "suggested" },
+      { "grade": 2, "title": "رئيس {P} أقدم", "status": "suggested" },
+      { "grade": 1, "title": "رئيس {P} أقدم أول", "status": "suggested" }
+    ]},
+    { "key": "bach_law", "track": "bachelor", "name": "قانون", "rows": [
+      { "grade": 7, "title": "معاون قانوني", "status": "suggested" },
+      { "grade": 6, "title": "قانوني", "status": "suggested" },
+      { "grade": 5, "title": "مشاور قانوني مساعد", "status": "suggested" },
+      { "grade": 4, "title": "مشاور قانوني", "status": "suggested" },
+      { "grade": 3, "title": "مشاور قانوني أقدم", "status": "suggested" },
+      { "grade": 2, "title": "مستشار قانوني مساعد", "status": "suggested" },
+      { "grade": 1, "title": "مستشار قانوني", "status": "suggested" }
+    ]},
+    { "key": "inst_tech", "track": "institute", "name": "فنيون", "rows": [
+      { "grade": 8, "title": "فني", "status": "suggested" },
+      { "grade": 7, "title": "معاون ملاحظ فني", "status": "verified" },
+      { "grade": 6, "title": "ملاحظ فني", "status": "verified" },
+      { "grade": 5, "title": "رئيس ملاحظين فني", "status": "verified" },
+      { "grade": 4, "title": "معاون مدير فني", "status": "verified" },
+      { "grade": 3, "title": "مدير فني", "status": "suggested" },
+      { "grade": 2, "title": "مدير فني أقدم", "status": "suggested" },
+      { "grade": 1, "title": "", "status": "unconfirmed" }
+    ]},
+    { "key": "inst_admin", "track": "institute", "name": "إداريون", "rows": [
+      { "grade": 7, "title": "معاون ملاحظ", "status": "suggested" },
+      { "grade": 6, "title": "ملاحظ", "status": "suggested" },
+      { "grade": 5, "title": "رئيس ملاحظين", "status": "suggested" },
+      { "grade": 4, "title": "معاون مدير", "status": "suggested" },
+      { "grade": 3, "title": "مدير", "status": "suggested" }
+    ]},
+    { "key": "inst_craft", "track": "institute", "name": "حرفيون", "rows": [
+      { "grade": 10, "title": "حرفي", "status": "suggested" },
+      { "grade": 9, "title": "حرفي أول", "status": "suggested" },
+      { "grade": 8, "title": "حرفي أقدم", "status": "suggested" },
+      { "grade": 7, "title": "معاون رئيس حرفيين", "status": "suggested" },
+      { "grade": 6, "title": "رئيس حرفيين", "status": "suggested" },
+      { "grade": 5, "title": "رئيس حرفيين أقدم", "status": "suggested" },
+      { "grade": 4, "title": "رئيس حرفيين أقدم أول", "status": "suggested" }
+    ]},
+    { "key": "inst_guard", "track": "institute", "name": "حراس", "rows": [
+      { "grade": 10, "title": "حارس", "status": "suggested" },
+      { "grade": 9, "title": "حارس أقدم", "status": "suggested" },
+      { "grade": 8, "title": "معاون رئيس حراس", "status": "suggested" },
+      { "grade": 7, "title": "رئيس حراس", "status": "suggested" },
+      { "grade": 6, "title": "رئيس حراس أقدم", "status": "suggested" }
+    ]}
+  ]
+}

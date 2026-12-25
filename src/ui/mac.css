@@ -1,0 +1,104 @@
+/* نمط ماك. كل قاعدة هنا داخل html[data-ui=mac] فلا يتأثر نمط ويندوز إطلاقاً.
+   الأيقونات مرسومة لهذا البرنامج والخط Cairo: لا أيقونات ولا خطوط من أبل. */
+html[data-ui=mac] {
+  --fill: #0066d6; --accent: var(--fill); --accent-ink: #fff;
+  --bg: #fff; --panel: #fbfbfc; --side: #eceef2; --ink: #1d1d1f; --muted: #5f5f67; --line: #dcdce1; --head: #f1f1f4; --hover: #f1f5fb; --sel: color-mix(in srgb, var(--fill) 13%, #fff);
+  --gray-bg: #e9e9ee; --field: #fff; --code-bg: #f3f3f6; --track: #e3e3e8; --thumb: #fff; --today: #ff9500; --flame: #ff9500; --bar: #2c2c2e; --bar-ink: #e6e6eb; --nav-on: var(--fill);
+  --r: .45rem; --r-lg: .75rem; --sw: 14.5rem;
+  &[data-accent=teal] { --fill: #0b6e80; } &[data-accent=royal] { --fill: #4a3fc4; } &[data-accent=green] { --fill: #1b7a4b; }
+  &[data-mode=dark] {
+    color-scheme: dark;
+    --bg: #1e1e20; --panel: #28282b; --side: #252528; --ink: #f2f2f5; --muted: #a9a9b2; --line: #3c3c41; --head: #313135; --hover: #323237; --sel: color-mix(in srgb, var(--fill) 34%, #28282b);
+    --gray-bg: #3a3a3f; --field: #1e1e20; --code-bg: #1e1e20; --track: #3a3a3f; --thumb: #66666e; --today: #ffb340; --flame: #ffb340; --bar: #3a3a3f;
+    --accent: #6cb4ff; --accent-ink: #04162a;
+    --ok: #5fd39a; --ok-bg: #12382a; --warn: #f2b45a; --warn-bg: #3a2a0c; --bad: #ff8a80; --bad-bg: #40181a; --confirm-bg: #43260f; --confirm: #ffb98a; --warnbox-ink: #f3d9a4; --warnbox-line: #5e4616; --train: #ffd43b;
+    &[data-accent=teal] { --accent: #5cc6d8; } &[data-accent=royal] { --accent: #aaa3ff; --fill: #5a4fd6; } &[data-accent=green] { --accent: #5fd6a2; }
+  }
+
+  /* القائمة الجانبية */
+  & nav { background: var(--side); border-inline-end: .0625rem solid var(--line); } & .navlist { scrollbar-color: var(--line) transparent; }
+  & .mebox { border-top-color: var(--line); } & .meface { background: var(--fill); color: #fff; } & .mewho b { color: var(--ink); } & .mewho small { color: var(--muted); }
+  & .brand { background: var(--side); color: var(--ink); border-bottom: 0; }
+  & .brand small, & .navtitle { color: var(--muted); opacity: 1; }
+  & .navtitle { font-weight: 600; }
+  & nav button { color: var(--ink); padding: .2rem .5rem; }
+  & nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  & nav button.on, & nav button.on:hover { background: var(--fill); color: #fff; }
+  & nav button:focus-visible { outline-color: var(--accent); }
+  & nav button.on:focus-visible { outline-color: #fff; outline-offset: -.1875rem; }
+  & nav .ico, & nav button.on .ico { width: 1.6rem; height: 1.6rem; padding: .27rem; border-radius: .42rem; color: #fff; background: linear-gradient(color-mix(in srgb, var(--tile) 82%, #fff), var(--tile)); box-shadow: inset 0 .0625rem 0 #ffffff4d, 0 .0625rem .125rem #0003; }
+  & nav button { --tile: #7a7a82; }
+  & nav :is([data-view=home], [data-view=employees]) { --tile: #0a7cf5; } & nav :is([data-view=form], [data-view=tracks]) { --tile: #5856d6; }
+  & nav [data-view=duty] { --tile: #f0382d; } & nav [data-view=swaps] { --tile: #22a3ba; } & nav [data-view=wajbas] { --tile: #f58c00; }
+  & nav :is([data-view=complete], [data-view=reports]) { --tile: #2fa84f; } & nav [data-view=promo] { --tile: #a64fd6; } & nav [data-view=courses] { --tile: #9b6a3a; }
+  & nav [data-view=evals] { --tile: #e59f00; } & nav [data-view=activities] { --tile: #f9641c; } & nav [data-view=letters] { --tile: #259fdb; }
+
+  /* الأسطح */
+  & header.top { background: var(--bg); }
+  & .card, & .today, & .lock { box-shadow: 0 .0625rem .1875rem #0000000f; }
+  & table, & .tablewrap { background: var(--panel); }
+  & .modal { border-radius: .9rem; box-shadow: 0 1.5rem 4rem #0006, 0 0 0 .03125rem #0004; }
+  & .modal-bg { background: #0000005c; }
+  & .toast { border-inline-start: 0; border-radius: .75rem; box-shadow: 0 .5rem 1.5rem #0003; }
+  & .toast.err { background: #b3261e; }
+  & .lock { border-top: .0625rem solid var(--line); border-radius: 1rem; }
+  & .today-now { background: var(--fill) linear-gradient(160deg, color-mix(in srgb, var(--fill) 88%, #fff), var(--fill)); }
+  & .today-now p { color: #fff; }
+  & .rotation tbody td { border-radius: .3rem; background: var(--gray-bg); }
+  & .rotation tbody td.on { background: var(--fill); }
+  & .rotation tbody td.now.on { background: var(--today); }
+  & .rank.top { background: var(--bar); }
+
+  /* الأزرار: زر أساسي ممتلئ، والثانوي سطح أبيض بظل خفيف */
+  & .btn { background: var(--fill); color: #fff; }
+  & .btn.sec, & td .btn.sm:not(.danger) { background: var(--thumb); color: var(--ink); border: .0625rem solid var(--line); box-shadow: 0 .0625rem .125rem #0000001a; font-weight: 500; }
+  &[data-mode=dark] :is(.btn.sec, td .btn.sm:not(.danger)) { background: #46464c; border-color: #55555c; }
+  & .btn.danger { background: #c4281e; color: #fff; }
+  & .pt.on { background: var(--fill); border-color: var(--fill); color: #fff; }
+
+  /* اختيار من عدة: مسار رمادي وقطعة بارزة */
+  & .segs { border: 0; background: var(--track); padding: .125rem; gap: .125rem; border-radius: .55rem; }
+  & .seg, & .seg + .seg { border: 0; background: none; min-height: 2.05rem; border-radius: .45rem; }
+  & .seg[aria-pressed=true] { background: var(--thumb); color: var(--ink); box-shadow: 0 .0625rem .25rem #0003; }
+  &[data-mode=dark] .seg[aria-pressed=true] { color: #fff; }
+
+  /* مفاتيح التشغيل في الإعدادات */
+  & .settings label.chk > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 2.6rem; height: 1.55rem; margin: 0; border-radius: 1rem; background: #8e8e93; cursor: pointer; transition: background .18s; }
+  & .settings label.chk > input[type=checkbox]::after { content: ''; position: absolute; top: .125rem; inset-inline-start: .125rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; box-shadow: 0 .0625rem .2rem #0005; transition: inset-inline-start .18s; }
+  & .settings label.chk > input[type=checkbox]:checked { background: #248a3d; }
+  & .settings label.chk > input[type=checkbox]:checked::after { inset-inline-start: 1.175rem; }
+
+  /* حركات خفيفة: فتح النوافذ والمفاتيح فقط */
+  & .modal { animation: mac-open .17s ease-out; }
+  & .modal-bg { animation: mac-fade .17s ease-out; }
+}
+@keyframes mac-open { from { opacity: 0; transform: scale(.97); } }
+@keyframes mac-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-ui=mac] * { animation: none !important; transition: none !important; } html[data-ui=mac] *::after { transition: none !important; } }
+@media (max-width: 900px) { html[data-ui=mac] { --sw: 0rem; } }
+
+/* ===== أداة اختيار المظهر وشاشة الترحيب (في النمطين) ===== */
+.look h3 { font-size: .95rem; margin: 1.1rem 0 .5rem; }
+.look-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); gap: .9rem; }
+.look-styles button { display: grid; gap: .1rem; text-align: start; padding: .7rem; background: var(--panel); border: .125rem solid var(--line); border-radius: .75rem; cursor: pointer; }
+.look-styles small { color: var(--muted); font-size: .85rem; }
+.look-colors { display: flex; flex-wrap: wrap; gap: .6rem; }
+.look-colors button { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .9rem; background: var(--panel); border: .125rem solid var(--line); border-radius: .6rem; cursor: pointer; }
+.look button:hover { border-color: var(--muted); }
+.look button[aria-checked=true] { border-color: var(--accent); font-weight: 700; }
+.look button:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.dot { width: 1.15rem; height: 1.15rem; border-radius: 50%; box-shadow: inset 0 0 0 .0625rem #0003; }
+.dot-blue { background: #0066d6; } .dot-teal { background: #0b6e80; } .dot-royal { background: #4a3fc4; } .dot-green { background: #1b7a4b; }
+.dot-a { background: linear-gradient(90deg, #f08a24 50%, #0b6e80 50%); } .dot-b { background: linear-gradient(90deg, #2457c5 50%, #1b2a4a 50%); } .dot-c { background: linear-gradient(90deg, #2fb67c 50%, #0e1517 50%); }
+.mini { display: flex; height: 6.5rem; margin-bottom: .45rem; border-radius: .45rem; overflow: hidden; border: .0625rem solid #0000002e; }
+.mini i { display: flex; flex-direction: column; gap: .4rem; padding: .6rem .5rem; } .mini b { display: block; }
+.m-nav { width: 30%; } .m-main { flex: 1; background: #fff; }
+.m-main b { height: 1.35rem; background: #eef0f3; border-radius: .15rem; }
+.mini-mac .m-nav { background: #eceef2; } .mini-mac .m-main b { border-radius: .35rem; background: #f3f3f6; } .mini-mac .m-main b:first-child { background: #0066d6; width: 55%; }
+.mini-mac .m-nav b { width: .95rem; height: .95rem; border-radius: .28rem; background: #0a7cf5; } .mini-mac .m-nav b:nth-child(2) { background: #f0382d; } .mini-mac .m-nav b:nth-child(3) { background: #2fa84f; } .mini-mac .m-nav b:nth-child(4) { background: #f58c00; }
+.mini-win .m-nav { background: #0c2a33; } .mini-win .m-nav b { height: .4rem; margin-block: .2rem; background: #cfe0e5; opacity: .55; } .mini-win .m-nav b:first-child { opacity: 1; background: #52c3d9; } .mini-win .m-main b:first-child { background: #0b6e80; width: 55%; }
+.welcome { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+.welcome > .card { width: min(42rem, 100%); padding: 1.75rem 2rem; }
+.welcome-head { display: flex; align-items: center; gap: 1rem; } .welcome-head h1 { font-size: 1.5rem; margin: 0; } .welcome-head p { margin: 0; }
+.welcome .brand-logo { width: 4rem; height: 4rem; }
+.welcome .actions { margin-top: 1.75rem; }

@@ -1,0 +1,54 @@
+'use strict';
+// فحص قسم النشاطات في المتصفح: التفعيل، سبب جديد، دفعة، تراجع، تكرار، إلغاء، ملخص، ملف الموظف، تعطيل
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { start, SHIM } = require('./ui-harness');
+const OUT = process.argv[2] || path.join(os.tmpdir(), 'ui-shots'), theme = process.argv[3] || 'a', W = Number(process.argv[4] || 1360);
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const h = await start(), browser = await chromium.launch(), errors = [];
+  h.api.importCommit(h.api.importPreviewFile(path.join(__dirname, '../tests/fixtures/employees.docx')).token, {});
+  h.api.getActivitySheet().filter(e => e.unit !== 'morning').forEach((e, i) => h.api.assignWajba(e.id, i % 4 + 1));
+  const p = await browser.newPage({ viewport: { width: W, height: 860 } });
+  p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
+  await p.addInitScript(t => { const [m, accent, mode] = t.split('-'); if (m === 'mac') window.__look = { style: 'mac', accent, mode }; }, theme); await p.addInitScript(SHIM); await p.addInitScript(t => localStorage.setItem('hr-theme', t), theme);
+  const shot = async n => { await p.waitForTimeout(150); await p.screenshot({ path: path.join(OUT, `act-${theme}${W}-${n}.png`) }); };
+  await p.goto(h.url); await p.waitForSelector('#newEmp');
+  const navBtn = 'nav button[data-view=activities]', tab = k => p.click(`button[data-act=${k}]`);
+  assert.equal(await p.locator(navBtn).count(), 1); // ظاهر افتراضياً
+  await p.click('nav button[data-view=settings]'); await p.click('#activitiesOn'); await p.waitForFunction(() => !document.querySelector('nav button[data-view=activities]')); await p.waitForSelector('#activitiesOn:not(:checked)');
+  await p.click('#activitiesOn'); await p.waitForSelector(navBtn); await p.waitForSelector('#activitiesOn:checked');
+  assert.ok(await p.isChecked('#activitiesOn'));
+  await p.click(navBtn); await p.waitForSelector('#acTable');
+  assert.ok(await p.isDisabled('#acSave'));
+  await p.click('#acNewReason'); await p.fill('#rsName', 'مبادرة في العمل'); await p.click('#rsSave');
+  await p.waitForFunction(() => document.querySelector('#acReason').selectedOptions[0].textContent === 'مبادرة في العمل');
+  // تطبيق جماعي على الظاهرين بعد التصفية، ثم تغيير واحد
+  await p.click('[data-unit=morning]'); await p.click('#acAll'); await shot('selected'); await p.click('[data-apply="4"]');
+  await p.locator('#acTable tbody tr:visible').nth(1).locator('.pt').nth(1).click();
+  await p.click('[data-unit=all]');
+  assert.match(await p.textContent('#acStatus'), /5 موظفين، المجموع 18 نقطة/); assert.equal(await p.locator('.bulk:visible').count(), 0);
+  await shot('give');
+  await p.click('#acSave'); await p.click('#undoBtn'); await p.waitForSelector('text=أُلغيت النقاط');
+  assert.equal(h.api.listActivities({}).sum, 0);
+  const giveOne = async (row, n) => { await p.waitForSelector('#acTable'); await p.selectOption('#acReason', { index: 1 }); await p.locator('#acTable tbody tr').nth(row).locator('.pt').nth(n - 1).click(); await p.click('#acSave'); };
+  await p.waitForFunction(() => document.querySelector('#acSave')?.disabled);
+  await giveOne(0, 5); await p.waitForSelector('#undoBtn'); await giveOne(0, 3); await p.waitForSelector('.modal:has-text("للسبب نفسه")'); await p.click('#confirmOk');
+  await p.waitForFunction(() => document.querySelector('#acTable tbody tr td.num')?.textContent === '8');
+  await giveOne(3, 2); await p.waitForFunction(() => [...document.querySelectorAll('#acTable td.num')].slice(0, 3).map(t => t.textContent).join() === '8,2,—'); await shot('ranked');
+  await p.click('[data-sort=name]'); await p.waitForTimeout(150); await p.click('[data-sort=points]');
+  await p.click('[data-unit="2"]'); assert.ok(await p.locator('#acTable tbody tr:visible').count() < 33); await shot('unit'); await p.click('[data-unit=all]'); await p.selectOption('#acSpan', 'all'); await p.waitForFunction(() => document.querySelector('#acTable td.num').textContent === '8');
+  await tab('log'); await p.waitForSelector('.dots'); await shot('log');
+  await p.locator('td .btn:text("تصحيح")').first().click(); await p.locator('.modal .pt').nth(3).click(); await p.click('#acEditOk'); await p.waitForSelector('text=مجموع النقاط 12');
+  assert.equal(await p.locator('tr.dim').count(), 0);
+  await p.locator('td .btn:text("إلغاء")').first().click(); await p.fill('#acWhy', 'أُدخلت خطأً'); await p.click('#acCancelOk'); await p.waitForSelector('text=أُلغيت النقاط'); await p.check('#acShowOff'); await p.waitForSelector('text=ملغاة: أُدخلت خطأً');
+  await tab('summary'); await p.waitForSelector('.meter'); await p.check('#acAllStaff'); await p.waitForFunction(() => document.querySelectorAll('.meter').length === 33); await shot('summary'); await p.click('[data-unit=grouped]'); await p.waitForSelector('[data-sec=morning]'); await shot('grouped'); await p.click('[data-unit=all]'); await p.click('[data-sort=name]'); await p.click('.seg:text("كل السجل")'); await p.uncheck('#acAllStaff'); await p.waitForFunction(() => document.querySelectorAll('.meter').length === 1); await p.click('#acPdf'); await p.click('#pvSave');
+  await tab('reasons'); await p.waitForSelector('#rsNew'); await shot('reasons');
+  await tab('summary'); await p.waitForSelector('.meter'); const who = (await p.locator('td .linkbtn').first().textContent()).trim(); await p.locator('td .linkbtn').first().click(); await p.waitForSelector('#person h3'); await shot('person'); await p.click('.modal .actions button:has-text("إغلاق")');
+  await p.click('nav button[data-view=employees]'); await p.locator('tbody tr.click', { hasText: who }).first().click(); await p.click('[data-pf=activities]'); await p.waitForSelector('.act-panel h3'); await p.click('.modal .actions button:has-text("إغلاق")');
+  h.api.setDigits('hindi'); await p.reload(); await p.waitForSelector(navBtn); await p.click(navBtn); await p.waitForSelector('#acTable'); await giveOne(5, 3); await p.waitForSelector('#undoBtn'); await shot('hindi');
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await p.click('nav button[data-view=settings]'); await p.click('#activitiesOn'); await p.waitForFunction(() => !document.querySelector('nav button[data-view=activities]'));
+  assert.deepEqual(errors, []);
+  await browser.close(); h.close(); console.log('UI-ACTIVITIES OK', theme, W);
+})().catch(e => { console.error(e); process.exit(1); });

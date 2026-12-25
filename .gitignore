@@ -1,0 +1,10 @@
+node_modules/
+hr-data/
+*.db
+release/
+fonts/*.woff2
+fonts/Cairo-LICENSE.txt
+HR-Manager-Setup-*.exe
+seed/initial/
+data-to-include/
+*.sha256.txt

@@ -1,0 +1,30 @@
+'use strict';
+// فحص اختيار بنود ملف الموظف PDF: الافتراضي، القسم وبنوده، الكل، والمرسل إلى التصدير
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { start, SHIM } = require('./ui-harness');
+const OUT = process.argv[2] || path.join(os.tmpdir(), 'ui-shots'), look = process.argv[3] || 'mac-blue-light', W = Number(process.argv[4] || 1360);
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const h = await start(), a = h.api, errors = [];
+  a.importCommit(a.importPreviewFile(path.join(__dirname, '../tests/fixtures/employees.docx')).token, {}); a.saveCustomFieldDef({ label: 'فصيلة الدم' }); a.setPhotosEnabled(true);
+  const id = a.listEmployees({})[0].id; a.saveEmployee({ id, employee_no: '1000', qualification: 'بكالوريوس', phone: '07701234567', hire_date: '2015-03-01', last_promotion_date: '2021-02-01' }, 'x');
+  a.saveLeave({ employee_id: id, type: 'annual', from_date: '2026-02-01', to_date: '2026-02-04' }); a.saveLeave({ employee_id: id, type: 'sick', from_date: '2026-03-01', to_date: '2026-03-02' });
+  for (const [i, g] of ['ممتاز', 'جيد', 'ممتاز'].entries()) a.saveEvaluation({ employee_id: id, kind: 'monthly', period: `2026-0${i + 1}`, grade: g });
+  const sent = [], real = a.employeeReportDocument; a.employeeReportDocument = (i, o) => { sent.push(o); return real(i, o); };
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: 860 }, deviceScaleFactor: 2 }); p.on('pageerror', e => errors.push(e.message));
+  await p.addInitScript(t => { const [m, accent, mode] = t.split('-'); if (m === 'mac') window.__look = { style: 'mac', accent, mode }; }, look); await p.addInitScript(SHIM);
+  await p.goto(h.url); await p.click('nav button[data-view=employees]'); await p.click('tbody tr.click');
+  const open = async () => { await p.click('#empPdf'); await p.waitForSelector('#pdfCount:has-text("كل البنود محددة")'); }, save = async () => { await p.click('#pdfGo'); await p.click('#pvSave'); await p.waitForFunction(() => !document.querySelector('#pdfGo')); return sent.pop(); };
+  const shot = async n => { await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, `pdf-${look}${W}-${n}.png`) }); };
+  await open(); assert.equal(await p.locator('.pdf-groups input:not(:checked)').count(), 0); await p.waitForTimeout(3500); await shot('1-all');
+  let o = await save(); assert.ok([...Object.values(o.sections), ...Object.values(o.items)].every(Boolean));
+  await open(); await p.uncheck('[data-item=phone]'); await p.uncheck('[data-item=leave_sick]'); await p.uncheck('[data-section=letters]'); await p.uncheck('[data-section=promotion]');
+  assert.deepEqual(await p.evaluate(() => ['leaves', 'promotion', 'evals'].map(k => { const i = document.querySelector(`[data-section=${k}]`); return [i.checked, i.indeterminate]; })), [[true, true], [false, false], [true, false]]);
+  await shot('2-some'); assert.equal(await p.evaluate(() => { const m = [...document.querySelectorAll('.modal')].pop(); return m.scrollWidth - m.clientWidth; }), 0);
+  o = await save(); assert.deepEqual(Object.entries({ ...o.sections, ...o.items }).filter(x => !x[1]).map(x => x[0]).sort(), ['leave_sick', 'letters', 'phone', 'promo_log', 'promo_status', 'promotion']);
+  const html = real(id, { ...o, from: '', to: '' }).html; const q = await b.newPage(); await q.setContent(html); await q.pdf({ path: path.join(OUT, 'some.pdf'), preferCSSPageSize: true, printBackground: true });
+  await q.setContent(real(id, { from: '', to: '' }).html); await q.pdf({ path: path.join(OUT, 'all.pdf'), preferCSSPageSize: true, printBackground: true });
+  await open(); await p.click('#pdfOff'); assert.ok(await p.isDisabled('#pdfGo')); await p.check('[data-item=name]'); assert.ok(await p.isEnabled('#pdfGo')); await p.click('#pdfOn'); await p.waitForSelector('#pdfCount:has-text("كل البنود محددة")');
+  assert.deepEqual(errors, []); await b.close(); h.close(); console.log('UI-PDF OK', look, W);
+})().catch(e => { console.error(e); process.exit(1); });
