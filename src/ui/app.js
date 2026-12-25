@@ -243,11 +243,11 @@ async function viewEmployees(main) {
     clear(wrap).append(h('table', {}, h('thead', {}, h('tr', {}, ['ت', 'الاسم', 'العنوان', 'المسار / الاختصاص', 'الدرجة', 'المرتبة', 'المجموعة', 'الوحدة', 'البيانات'].map(t => h('th', {}, t)))),
       lazyRows(h('tbody', {}), rows.length ? rows : [null], (e, i) => (!e ? h('tr', {}, h('td', { class: 'empty', colspan: 9 }, 'لا يوجد موظفون مطابقون. غيّر البحث أو التصفية.')) : [f.sort === 'title' && (!i || kind(e) !== kind(rows[i - 1])) ? titleRow(kind(e), rows.filter(x => kind(x) === kind(e)).length, 9) : null, h('tr', { class: 'click' + (e.is_hidden ? ' dim' : '') + (e.responsibility ? ' lead' : ''), tabindex: 0, onclick: () => profile(e.id), onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); profile(e.id); } } },
         h('td', {}, i + 1), h('td', {}, e.full_name, e.responsibility ? h('div', { class: 'role-tag' }, ROLE_NAMES[e.responsibility]) : null, e.is_hidden ? badge(e.hidden_from > D.todayISO() ? 'يُخفى من ' + fmtDate(e.hidden_from) : 'مخفي', 'b-unconfirmed') : null),
-        h('td', {}, e.title || e.raw_title || '—', e.grade_confirm === 'needs_confirm' ? badge('يحتاج تأكيد', 'b-confirm') : e.row_status === 'verified' ? null : rowBadge(e.row_status)),
+        h('td', {}, e.title || e.raw_title || '—', e.grade_confirm === 'needs_confirm' ? badge('يحتاج تأكيد', 'b-confirm') : ['verified', 'suggested'].includes(e.row_status) ? null : rowBadge(e.row_status)),
         h('td', {}, [e.track_name, e.specialty_name].filter(Boolean).join(' / ') || '—'),
         h('td', {}, e.grade ?? '—'), h('td', {}, e.rank ?? '—'),
         h('td', {}, L().group[e.grp] || '—'), h('td', {}, UNIT_NAMES[e.section] || '—'),
-        h('td', { class: 'nowrap', title: e.missing.length ? 'ناقص: ' + e.missing.join('، ') : null }, e.missing.length ? h('span', { class: 'state part' }, `ينقص ${e.missing.length}`) : h('span', { class: 'state full' }, 'مكتمل')))]), 9)));
+        h('td', { class: 'nowrap', title: e.missing.length ? 'ناقص: ' + e.missing.join('، ') : null }, e.missing.length ? h('span', { class: 'state part' }, `ينقص ${e.missing.length}`) : h('span', { class: 'state full', role: 'img', 'aria-label': 'مكتمل', title: 'البيانات مكتملة' }, '✓')))]), 9)));
   }
   await refresh();
 }

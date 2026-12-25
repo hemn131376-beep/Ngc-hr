@@ -25,12 +25,13 @@ const PEOPLE = [
 function seed(api) {
   const cat = api.getCatalog();
   const find = (list, name) => { const x = list.find(i => i.name === name); if (!x) throw new Error('غير موجود في الدليل: ' + name); return x; };
+  const inst = { 'فنيون': 'أجهزة دقيقة', 'إداريون': 'الحاسوب', 'حرفيون': 'لحام', 'حراس': 'ميكانيك' };
   return PEOPLE.map(([full_name, group, section, ladder, specialty, grade, rank, hire_date, last_promotion_date, last_increment_date, employment_type], i) => {
-    const l = find(cat.ladders, ladder), s = specialty && find(cat.specialties.filter(x => x.track_id === l.track_id), specialty);
+    const l = find(cat.ladders, ladder), s = find(cat.specialties.filter(x => x.track_id === l.track_id), specialty || inst[ladder]);
     return api.saveEmployee({
       full_name, group, section, track_id: l.track_id, ladder_id: l.id, specialty_id: s ? s.id : null, grade, rank,
       hire_date, last_promotion_date, last_increment_date, employment_type, increment_enabled: 1,
-      employee_no: String(900001 + i), phone: '0700000' + String(i + 1).padStart(4, '0')
+      employee_no: String(900001 + i), qualification: i < 13 ? (ladder in inst ? 'دبلوم' : 'بكالوريوس') : '', phone: '0700000' + String(i + 1).padStart(4, '0')
     });
   });
 }

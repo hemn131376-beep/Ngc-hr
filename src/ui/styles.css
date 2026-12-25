@@ -299,6 +299,7 @@ select[multiple] option { padding: .2rem .5rem; border-radius: .25rem; }
 .state { display: inline-flex; align-items: center; gap: .4rem; font-size: .87rem; }
 .state::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
 .state.part { color: color-mix(in srgb, var(--warn) 78%, var(--ink)); } .state.full { color: var(--ok); }
+.state.full::before { content: none; } .state.full { font-size: 1.2rem; font-weight: 700; }
 
 /* النوافذ: الأزرار ظاهرة دائماً في النوافذ الطويلة */
 .modal { padding: 1.25rem 1.5rem; max-height: calc(100vh - 4rem); overflow: auto; }
